@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mishejanzetine Pharmacy POS</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>Mishejanzetine Pharmacy</h1>
+                <p class="subtitle">Point of Sale System</p>
+            </div>
+            <div class="header-info">
+                <button id="settingsHeaderBtn" class="settings-btn" title="Settings">⚙️</button>
+                <p id="currentDate"></p>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Products Section -->
+            <div class="products-section">
+                <div class="section-header">
+                    <h2>Products</h2>
+                    <input type="text" id="searchBox" placeholder="Search products..." class="search-box">
+                </div>
+                <div id="loadingSpinner" class="loading-spinner">Loading products...</div>
+                <div id="productsContainer" class="products-grid"></div>
+            </div>
+
+            <!-- Cart Section -->
+            <div class="cart-section">
+                <div class="section-header">
+                    <h2>Shopping Cart</h2>
+                    <button id="clearCartBtn" class="btn-secondary">Clear</button>
+                </div>
+                
+                <!-- Customer Info -->
+                <div class="customer-section">
+                    <label for="customerName">Customer Name:</label>
+                    <input type="text" id="customerName" placeholder="Enter customer name (optional)" class="input-field">
+                </div>
+                
+                <div id="cartItems" class="cart-items">
+                    <p class="empty-message">Cart is empty</p>
+                </div>
+
+                <!-- Cart Summary -->
+                <div class="cart-summary">
+                    <div class="summary-row">
+                        <span>Subtotal:</span>
+                        <span id="subtotal">₱0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Tax (VAT %):</span>
+                        <div class="tax-input-group">
+                            <input type="number" id="taxRate" value="0" min="0" max="100" step="0.5" class="tax-input">
+                            <span id="taxAmount">₱0.00</span>
+                        </div>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total:</span>
+                        <span id="total">₱0.00</span>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="payment-section">
+                        <label for="paymentMethod">Payment Method:</label>
+                        <select id="paymentMethod" class="payment-select">
+                            <option value="cash">Cash</option>
+                            <option value="card">Card</option>
+                            <option value="transfer">Bank Transfer</option>
+                        </select>
+                    </div>
+
+                    <!-- Amount Paid -->
+                    <div class="payment-section">
+                        <label for="amountPaid">Amount Paid:</label>
+                        <input type="number" id="amountPaid" placeholder="0.00" min="0" step="0.01" class="amount-input">
+                    </div>
+
+                    <!-- Change -->
+                    <div class="summary-row">
+                        <span>Change:</span>
+                        <span id="change">₱0.00</span>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        <button id="completeBtn" class="btn-primary">Complete Sale</button>
+                        <button id="printReceiptBtn" class="btn-secondary">Print Receipt</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Receipt Modal -->
+        <div id="receiptModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Receipt</h2>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div id="receiptContent" class="receipt-content"></div>
+                <div class="modal-footer">
+                    <button id="printBtn" class="btn-primary">Print</button>
+                    <button id="closeReceiptBtn" class="btn-secondary">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div id="settingsModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Settings & Product Management</h2>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div class="settings-content">
+                    <!-- Tabs -->
+                    <div class="settings-tabs">
+                        <button class="tab-btn active" data-tab="csv-upload">Upload CSV</button>
+                        <button class="tab-btn" data-tab="add-product">Add Product</button>
+                        <button class="tab-btn" data-tab="view-products">View Products</button>
+                        <button class="tab-btn" data-tab="edit-stock">Edit Stock</button>
+                        <button class="tab-btn" data-tab="reports">Reports</button>
+                    </div>
+
+                    <!-- CSV Upload Tab -->
+                    <div id="csv-upload" class="tab-content active">
+                        <div class="setting-group">
+                            <label for="csvFile">Upload CSV File:</label>
+                            <input type="file" id="csvFile" accept=".csv" class="input-field">
+                            <small>Format: Quantity, Name, Description, UOM, Price (headers in first row)</small>
+                        </div>
+                        <div class="setting-group">
+                            <button id="uploadCsvBtn" class="btn-primary">Load CSV</button>
+                        </div>
+                    </div>
+
+                    <!-- Add Product Tab -->
+                    <div id="add-product" class="tab-content">
+                        <div class="setting-group">
+                            <label for="productName">Product Name:</label>
+                            <input type="text" id="productName" placeholder="e.g., Paracetamol 500mg" class="input-field">
+                        </div>
+                        <div class="setting-group">
+                            <label for="productPrice">Price (₱):</label>
+                            <input type="number" id="productPrice" placeholder="0.00" min="0" step="0.01" class="input-field">
+                        </div>
+                        <div class="setting-group">
+                            <label for="productStock">Stock Quantity:</label>
+                            <input type="number" id="productStock" placeholder="0" min="0" step="1" class="input-field">
+                        </div>
+                        <div class="setting-group">
+                            <label for="productDescription">Description:</label>
+                            <input type="text" id="productDescription" placeholder="Optional description" class="input-field">
+                        </div>
+                        <div class="setting-group">
+                            <label for="productUOM">Unit of Measure:</label>
+                            <input type="text" id="productUOM" placeholder="e.g., BOX, UNIT, PACK" class="input-field" value="UNIT">
+                        </div>
+                        <div class="setting-group">
+                            <label for="productCategory">Category:</label>
+                            <select id="productCategory" class="input-field">
+                                <option value="Medication">Medication</option>
+                                <option value="Vitamins">Vitamins</option>
+                                <option value="Supplements">Supplements</option>
+                                <option value="Skincare">Skincare</option>
+                                <option value="First Aid">First Aid</option>
+                                <option value="Medical">Medical</option>
+                                <option value="Medical Supplies">Medical Supplies</option>
+                                <option value="Equipment">Equipment</option>
+                                <option value="Injectables">Injectables</option>
+                                <option value="Promotion">Promotion</option>
+                                <option value="General">General</option>
+                            </select>
+                        </div>
+                        <div class="setting-group">
+                            <button id="addProductBtn" class="btn-primary">Add Product</button>
+                        </div>
+                    </div>
+
+                    <!-- View Products Tab -->
+                    <div id="view-products" class="tab-content">
+                        <div id="productsList" class="products-list"></div>
+                        <div class="setting-group">
+                            <button id="clearAllProductsBtn" class="btn-secondary">Clear All Products</button>
+                            <button id="exportProductsBtn" class="btn-secondary">Export as CSV</button>
+                        </div>
+                    </div>
+
+                    <!-- Edit Stock & Image Tab -->
+                    <div id="edit-stock" class="tab-content">
+                        <div class="setting-group">
+                            <label for="editProductSelect">Select Product:</label>
+                            <select id="editProductSelect" class="input-field">
+                                <option value="">Choose a product...</option>
+                            </select>
+                        </div>
+                        <div class="edit-product-container" style="display: none;">
+                            <div class="setting-group">
+                                <label for="editStockQuantity">Update Stock Quantity:</label>
+                                <input type="number" id="editStockQuantity" placeholder="0" min="0" step="1" class="input-field">
+                            </div>
+                            <div class="setting-group">
+                                <label>Product Image:</label>
+                                <div id="imagePreview" style="margin-bottom: 15px; text-align: center; font-size: 60px; padding: 20px; background: #f5f5f5; border-radius: 4px; min-height: 80px; display: flex; align-items: center; justify-content: center;">
+                                    💊
+                                </div>
+                                <label for="uploadProductImage" style="display: block; margin-bottom: 10px;">Upload Image File:</label>
+                                <input type="file" id="uploadProductImage" accept="image/*" class="input-field" style="margin-bottom: 10px;">
+                                <small style="display: block; margin-bottom: 15px;">Upload JPG, PNG, or GIF image (Max 200x200px recommended)</small>
+                            </div>
+                            <div class="setting-group">
+                                <label style="display: block; margin-bottom: 10px;">Or choose an emoji:</label>
+                                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 15px;">
+                                    <button type="button" class="emoji-btn" onclick="setProductEmoji('💊')">💊</button>
+                                    <button type="button" class="emoji-btn" onclick="setProductEmoji('🏥')">🏥</button>
+                                    <button type="button" class="emoji-btn" onclick="setProductEmoji('💉')">💉</button>
+                                    <button type="button" class="emoji-btn" onclick="setProductEmoji('🩹')">🩹</button>
+                                    <button type="button" class="emoji-btn" onclick="setProductEmoji('🧬')">🧬</button>
+                                    <button type="button" class="emoji-btn" onclick="setProductEmoji('💪')">💪</button>
+                                    <button type="button" class="emoji-btn" onclick="setProductEmoji('🧴')">🧴</button>
+                                    <button type="button" class="emoji-btn" onclick="setProductEmoji('📦')">📦</button>
+                                    <button type="button" class="emoji-btn" onclick="setProductEmoji('💄')">💄</button>
+                                    <button type="button" class="emoji-btn" onclick="setProductEmoji('❤️')">❤️</button>
+                                    <button type="button" class="emoji-btn" onclick="setProductEmoji('🩺')">🩺</button>
+                                    <button type="button" class="emoji-btn" onclick="setProductEmoji('🎉')">🎉</button>
+                                </div>
+                            </div>
+                            <div class="setting-group">
+                                <button id="updateStockBtn" class="btn-primary">Update Stock & Image</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reports Tab -->
+                    <div id="reports" class="tab-content">
+                        <div class="setting-group">
+                            <h3>Download Inventory Report</h3>
+                            <p style="font-size: 12px; color: #666; margin-bottom: 15px;">Download current inventory with sales tracking information including quantity sold and remaining stock.</p>
+                            <button id="downloadInventoryBtn" class="btn-primary">📥 Download Inventory Report</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="closeSettingsBtn" class="btn-secondary">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden print area -->
+    <div id="printArea" class="print-area"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
